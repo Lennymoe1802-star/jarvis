@@ -7,140 +7,105 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="JARVIS">
+  <meta name="format-detection" content="telephone=no">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icons/jarvis-192.png">
   <title>J.A.R.V.I.S.</title>
   <style>
-    :root { color-scheme: dark; --cyan:#63d8ff; --blue:#168ac7; --muted:#9bb7ca; }
+    :root { color-scheme:dark; --cyan:#63d8ff; --muted:#9bb7ca; --hue:0deg; }
     * { box-sizing:border-box }
-    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 50% 35%,#103858 0%,#07182a 43%,#030914 100%); color:#e8f7ff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; display:flex; justify-content:center; }
-    main { width:min(100%,560px); padding:calc(env(safe-area-inset-top) + 26px) 22px calc(env(safe-area-inset-bottom) + 24px); display:flex; flex-direction:column; align-items:center; gap:20px; }
-    .top { width:100%; display:flex; justify-content:space-between; align-items:center; letter-spacing:.22em; color:var(--cyan); font-size:12px; }
-    .pill { border:1px solid #287ca2; border-radius:99px; padding:6px 10px; letter-spacing:.08em; font-size:10px; }
-    h1 { margin:12px 0 0; font-size:32px; font-weight:300; letter-spacing:.28em; text-shadow:0 0 18px #3acaff; }
-    .sub { margin-top:-12px; color:var(--muted); font-size:10px; letter-spacing:.25em; }
-    .reactor { width: min(66vw,270px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; position:relative; margin:4px 0; }
+    [hidden] { display:none !important }
+    body { margin:0; min-height:100vh; background:#030914; color:#e8f7ff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; display:flex; justify-content:center; }
+    .bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(ellipse at 50% 25%,#103858 0%,#07182a 43%,#030914 100%); }
+    .bg,main,dialog { filter:hue-rotate(var(--hue)) }
+    main { width:min(100%,560px); padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 24px); display:flex; flex-direction:column; align-items:center; gap:14px; }
+    .top { width:100%; display:flex; justify-content:space-between; align-items:center; letter-spacing:.2em; color:var(--cyan); font-size:12px; }
+    .pill { border:1px solid #287ca2; border-radius:99px; padding:6px 10px; letter-spacing:.08em; font-size:11px; }
+    h1 { margin:0; font-size:28px; font-weight:300; letter-spacing:.26em; margin-right:-.26em; text-shadow:0 0 18px #3acaff; }
+    .reactor { width:min(40vw,170px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; position:relative; }
     .reactor:before,.reactor:after { content:""; position:absolute; inset:0; border-radius:50%; border:1px solid #54cfff99; box-shadow:0 0 24px #139dd955,inset 0 0 24px #139dd933; }
-    .reactor:after { inset:16px; border:2px dashed #57cfff88; animation:spin 24s linear infinite; }
+    .reactor:after { inset:10px; border:2px dashed #57cfff88; animation:spin 24s linear infinite; }
     .ring { width:72%; height:72%; border-radius:50%; border:3px solid #53d5ff; display:grid; place-items:center; box-shadow:0 0 20px #2dbfff,inset 0 0 28px #2dbfff66; background:radial-gradient(circle,#1c9cc344,#061323 68%); }
-    .core { width:34%; aspect-ratio:1; border-radius:50%; background:#a8efff; box-shadow:0 0 18px 8px #48cfff,0 0 55px 18px #168ac7; }
+    .core { width:34%; aspect-ratio:1; border-radius:50%; background:#a8efff; box-shadow:0 0 14px 6px #48cfff,0 0 40px 12px #168ac7; }
     @keyframes spin { to { transform:rotate(360deg) } }
+    @media (prefers-reduced-motion:reduce) { .reactor:after { animation:none } }
     .status { color:var(--cyan); font-size:12px; letter-spacing:.18em; }
-    .panel { width:100%; border:1px solid #2a7195aa; background:#061727bb; border-radius:18px; padding:16px; box-shadow:0 8px 30px #0005; }
-    .label { color:var(--muted); font-size:10px; letter-spacing:.16em; margin-bottom:9px; }
-    #response { min-height:50px; line-height:1.5; font-size:15px; }
-    .controls { width:100%; display:flex; gap:10px; }
-    input { min-width:0; flex:1; border:1px solid #31799b; border-radius:14px; padding:14px; background:#061727; color:white; font-size:16px; outline:none; }
-    button { border:1px solid #58cfff; border-radius:14px; background:linear-gradient(135deg,#83e7ff,#269bcf); color:#03111e; font-weight:700; padding:0 17px; font-size:14px; }
+    .panel { width:100%; border:1px solid #2a7195aa; background:#061727bb; border-radius:18px; padding:14px 16px; }
+    .label { color:var(--muted); font-size:11px; letter-spacing:.14em; margin-bottom:8px; }
+    #response { min-height:46px; line-height:1.5; font-size:16px; white-space:pre-line; overflow-wrap:anywhere; }
+    #actions { display:flex; flex-wrap:wrap; gap:8px; }
+    #actions button { margin-top:12px; min-height:44px; }
+    #running { width:100%; white-space:pre-line; text-align:center; font-size:20px; line-height:1.6; font-variant-numeric:tabular-nums; color:#bfefff; }
+    .controls { width:100%; display:flex; gap:8px; }
+    input[type=text] { min-width:0; flex:1; border:1px solid #31799b; border-radius:14px; padding:14px; background:#061727; color:white; font-size:16px; }
+    button { font-family:inherit; border:1px solid #58cfff; border-radius:14px; background:linear-gradient(135deg,#83e7ff,#269bcf); color:#03111e; font-weight:700; padding:0 15px; font-size:13px; }
     button:active { transform:scale(.98) }
-    .secondary { width:100%; display:flex; gap:10px; }
-    .secondary button { flex:1; min-height:44px; background:#0a2940; color:#bfefff; border-color:#286b8d; }
-    .hint { color:#86a8bd; font-size:12px; line-height:1.5; text-align:center; }
-    footer { color:#65869c; font-size:10px; letter-spacing:.12em; text-align:center; }
+    :focus-visible { outline:2px solid #c9f4ff; outline-offset:2px; }
+    #mic { font-size:18px; } #mic.rec { background:#ff8a8a; }
+    .tiles { width:100%; display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .tiles button,.secondary button,.chips button,.head button { background:#0a2940; color:#bfefff; border-color:#286b8d; font-weight:600; }
+    .tiles button { min-height:62px; padding:6px 2px; font-size:12px; }
+    .tiles span { display:block; font-size:20px; margin-bottom:3px; }
+    .secondary { width:100%; display:flex; gap:8px; } .secondary button { flex:1; min-height:44px; }
+    .head { display:flex; gap:8px; align-items:center; } .head .label { flex:1; margin:0; } .head button { min-height:44px; }
+    #panelList { list-style:none; margin:8px 0 0; padding:0; } #panelList li { display:flex; align-items:center; border-top:1px solid #2a719555; min-height:46px; }
+    .item,.del { background:none; border:0; color:#e8f7ff; font-weight:400; min-height:46px; }
+    .item { flex:1; min-width:0; text-align:left; font-size:16px; padding:8px 0; overflow-wrap:anywhere; } .item.done { text-decoration:line-through; color:var(--muted); }
+    .del { width:44px; padding:0; color:var(--muted); font-size:16px; }
+    footer { color:#86a8bd; font-size:12px; line-height:1.5; text-align:center; }
+    dialog { width:min(94vw,540px); max-height:86vh; border:1px solid #2a7195; border-radius:18px; background:#061727; color:#e8f7ff; padding:16px; overflow:auto; }
+    dialog::backdrop { background:#000a; }
+    dialog h2 { font-size:14px; color:var(--cyan); margin:18px 0 8px; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; } .chips button { min-height:44px; padding:8px 12px; text-align:left; }
   </style>
 </head>
 <body>
+<div class="bg"></div>
 <main>
-  <div class="top"><span>PERSONAL ASSISTANT</span><span class="pill" id="offline">OFFLINE-BEREIT</span></div>
+  <div class="top"><span>PERSONAL ASSISTANT</span><span class="pill" id="offline">BEREIT</span></div>
   <h1>J.A.R.V.I.S.</h1>
-  <div class="sub">LOCAL SYSTEM INTERFACE</div>
-  <div class="reactor" aria-label="JARVIS Reaktorkern"><div class="ring"><div class="core"></div></div></div>
+  <div class="reactor" aria-hidden="true"><div class="ring"><div class="core"></div></div></div>
   <div class="status" id="status">SYSTEM BEREIT</div>
-  <section class="panel" aria-live="polite">
+  <section class="panel">
     <div class="label">JARVIS MELDET</div>
-    <div id="response">Guten Tag. JARVIS ist einsatzbereit. Wie kann ich Ihnen helfen?</div>
+    <div id="response" aria-live="polite"></div>
+    <div id="actions"></div>
   </section>
+  <section class="panel" id="running" aria-label="Laufende Timer" hidden></section>
   <form class="controls" id="commandForm">
-    <input id="command" autocomplete="off" placeholder="Befehl eingeben …" aria-label="Befehl eingeben">
+    <input type="text" id="command" autocomplete="off" enterkeyhint="send" placeholder="Befehl eingeben …" aria-label="Befehl eingeben">
+    <button type="button" id="mic" aria-label="Spracheingabe" hidden>🎤</button>
     <button type="submit">SENDEN</button>
   </form>
+  <section class="panel" id="panel" hidden>
+    <div class="head"><div class="label" id="panelTitle"></div><button type="button" id="panelClean">AUFRÄUMEN</button><button type="button" id="panelClose" aria-label="Liste schließen">✕</button></div>
+    <ul id="panelList"></ul>
+  </section>
+  <div class="tiles">
+    <button type="button" data-cmd="Tagesbericht"><span>🌅</span>Tagesbericht</button>
+    <button type="button" data-cmd="Wetter"><span>⛅</span>Wetter</button>
+    <button type="button" data-cmd="Akku"><span>🔋</span>Akku</button>
+    <button type="button" data-cmd="Taschenlampe"><span>🔦</span>Lampe</button>
+    <button type="button" data-cmd="Einkaufsliste"><span>🛒</span>Einkauf</button>
+    <button type="button" data-cmd="Meine Aufgaben"><span>✅</span>Aufgaben</button>
+    <button type="button" data-cmd="Meine Notizen"><span>📝</span>Notizen</button>
+    <button type="button" data-cmd="Meine Termine"><span>📅</span>Termine</button>
+    <button type="button" data-fill="Timer 5 Minuten"><span>⏱</span>Timer</button>
+    <button type="button" data-cmd="Quiz"><span>🧠</span>Quiz</button>
+    <button type="button" data-cmd="Witz"><span>😄</span>Witz</button>
+    <button type="button" data-cmd="Hilfe"><span>❔</span>Alle Befehle</button>
+  </div>
   <div class="secondary">
     <button type="button" id="speak">ANTWORT VORLESEN</button>
     <button type="button" id="stop">STIMME STOPPEN</button>
   </div>
-  <div class="hint">Beispiele: „Wie spät ist es?“, „Welches Datum ist heute?“, „Merke dir: Milch kaufen“, „Was hast du gespeichert?“</div>
-  <footer>ALLE EINGABEN BLEIBEN AUF DIESEM GERÄT</footer>
+  <footer>Notizen, Listen und Termine bleiben auf diesem Gerät. Nur für Wetter, Währungen, Suchen, Links und das Mikrofon gehen Anfragen ins Internet.</footer>
 </main>
-<script>
-  const responseEl = document.getElementById('response');
-  const statusEl = document.getElementById('status');
-  const input = document.getElementById('command');
-  let lastResponse = responseEl.textContent;
-
-  function say(text) {
-    lastResponse = text;
-    responseEl.textContent = text;
-    if ('speechSynthesis' in window) {
-      speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'de-DE';
-      utterance.rate = 0.94;
-      utterance.pitch = 0.82;
-      const voices = speechSynthesis.getVoices();
-      const german = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('de'));
-      if (german) utterance.voice = german;
-      speechSynthesis.speak(utterance);
-    }
-  }
-
-  function handleCommand(raw) {
-    const cmd = raw.trim();
-    const lower = cmd.toLocaleLowerCase('de-DE');
-    if (!cmd) return;
-    statusEl.textContent = 'BEFEHL VERARBEITET';
-    if (lower.startsWith('merke dir:') || lower.startsWith('speichere:')) {
-      const note = cmd.substring(cmd.indexOf(':')+1).trim();
-      if (!note) say('Bitte nennen Sie zuerst, was ich speichern soll.');
-      else {
-        const notes = JSON.parse(localStorage.getItem('jarvis-notes') || '[]');
-        notes.push({text:note, created:new Date().toISOString()});
-        localStorage.setItem('jarvis-notes', JSON.stringify(notes));
-        say('Verstanden. Ich habe die Information lokal auf diesem iPhone gespeichert.');
-      }
-    } else if (/(hallo|guten tag|guten morgen|guten abend)/.test(lower)) {
-      say('Guten Tag. JARVIS ist einsatzbereit. Was kann ich für Sie tun?');
-    } else if (/(wie spät|uhrzeit|wie viel uhr)/.test(lower)) {
-      say('Es ist ' + new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit'}).format(new Date()) + ' Uhr.');
-    } else if (/(welches datum|datum|welcher tag|heute)/.test(lower)) {
-      say('Heute ist ' + new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date()) + '.');
-    } else if (/(was hast du gespeichert|meine notizen|gespeicherte informationen)/.test(lower)) {
-      const notes = JSON.parse(localStorage.getItem('jarvis-notes') || '[]');
-      say(notes.length ? 'Folgendes ist gespeichert: ' + notes.map((n,i)=>(i+1)+'. '+n.text).join('. ') : 'Es sind noch keine Informationen gespeichert.');
-    } else if (/(lösche|loesche).*(notizen|speicher|gedächtnis)/.test(lower)) {
-      localStorage.removeItem('jarvis-notes');
-      say('Alle lokal gespeicherten Notizen wurden gelöscht.');
-    } else if (/(akku|batterie)/.test(lower)) {
-      say('iOS gibt einer normalen Web-App den Akkustand nicht zuverlässig frei. Diese Information kann ich hier leider nicht auslesen.');
-    } else if (/(wlan|wi-fi|bluetooth|nachrichten|benachrichtigungen)/.test(lower)) {
-      say('Aus Sicherheitsgründen erlaubt iOS einer Web-App nicht, diese Systemeinstellungen oder privaten Inhalte direkt auszulesen oder zu ändern.');
-    } else {
-      say('Diesen Befehl kenne ich in meiner Offline-Version noch nicht. Ich kann Uhrzeit und Datum nennen und lokale Notizen speichern oder vorlesen.');
-    }
-    input.value = '';
-    setTimeout(()=>statusEl.textContent='SYSTEM BEREIT',1800);
-  }
-
-  document.getElementById('commandForm').addEventListener('submit', e => {
-    e.preventDefault();
-    handleCommand(input.value);
-  });
-  document.getElementById('speak').addEventListener('click', () => {
-    if ('speechSynthesis' in window) {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(lastResponse);
-      u.lang = 'de-DE'; u.rate = .94; u.pitch = .82;
-      const v = speechSynthesis.getVoices().find(x=>x.lang && x.lang.toLowerCase().startsWith('de'));
-      if (v) u.voice = v;
-      speechSynthesis.speak(u);
-    } else say('Die Sprachausgabe wird von diesem Browser nicht unterstützt.');
-  });
-  document.getElementById('stop').addEventListener('click', () => {
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
-    statusEl.textContent='STIMME GESTOPPT';
-  });
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-  }
-</script>
+<dialog id="help" aria-label="Alle Befehle">
+  <div class="head"><div class="label">ALLE BEFEHLE</div><button type="button" id="helpClose" aria-label="Hilfe schließen">✕</button></div>
+  <div id="helpList"></div>
+</dialog>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script src="app.js"></script>
 </body>
 </html>
