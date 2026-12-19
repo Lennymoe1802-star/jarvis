@@ -1,0 +1,14 @@
+{
+  "name": "JARVIS Offline Assistant",
+  "short_name": "JARVIS",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#061323",
+  "theme_color": "#061323",
+  "description": "Ein einfacher, lokaler JARVIS-Assistent ohne Cloud-KI.",
+  "icons": [
+    {"src":"icons/jarvis-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icons/jarvis-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

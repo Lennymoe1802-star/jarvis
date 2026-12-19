@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061323">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="JARVIS">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/jarvis-192.png">
+  <title>J.A.R.V.I.S.</title>
+  <style>
+    :root { color-scheme: dark; --cyan:#63d8ff; --blue:#168ac7; --muted:#9bb7ca; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 50% 35%,#103858 0%,#07182a 43%,#030914 100%); color:#e8f7ff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; display:flex; justify-content:center; }
+    main { width:min(100%,560px); padding:calc(env(safe-area-inset-top) + 26px) 22px calc(env(safe-area-inset-bottom) + 24px); display:flex; flex-direction:column; align-items:center; gap:20px; }
+    .top { width:100%; display:flex; justify-content:space-between; align-items:center; letter-spacing:.22em; color:var(--cyan); font-size:12px; }
+    .pill { border:1px solid #287ca2; border-radius:99px; padding:6px 10px; letter-spacing:.08em; font-size:10px; }
+    h1 { margin:12px 0 0; font-size:32px; font-weight:300; letter-spacing:.28em; text-shadow:0 0 18px #3acaff; }
+    .sub { margin-top:-12px; color:var(--muted); font-size:10px; letter-spacing:.25em; }
+    .reactor { width: min(66vw,270px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; position:relative; margin:4px 0; }
+    .reactor:before,.reactor:after { content:""; position:absolute; inset:0; border-radius:50%; border:1px solid #54cfff99; box-shadow:0 0 24px #139dd955,inset 0 0 24px #139dd933; }
+    .reactor:after { inset:16px; border:2px dashed #57cfff88; animation:spin 24s linear infinite; }
+    .ring { width:72%; height:72%; border-radius:50%; border:3px solid #53d5ff; display:grid; place-items:center; box-shadow:0 0 20px #2dbfff,inset 0 0 28px #2dbfff66; background:radial-gradient(circle,#1c9cc344,#061323 68%); }
+    .core { width:34%; aspect-ratio:1; border-radius:50%; background:#a8efff; box-shadow:0 0 18px 8px #48cfff,0 0 55px 18px #168ac7; }
+    @keyframes spin { to { transform:rotate(360deg) } }
+    .status { color:var(--cyan); font-size:12px; letter-spacing:.18em; }
+    .panel { width:100%; border:1px solid #2a7195aa; background:#061727bb; border-radius:18px; padding:16px; box-shadow:0 8px 30px #0005; }
+    .label { color:var(--muted); font-size:10px; letter-spacing:.16em; margin-bottom:9px; }
+    #response { min-height:50px; line-height:1.5; font-size:15px; }
+    .controls { width:100%; display:flex; gap:10px; }
+    input { min-width:0; flex:1; border:1px solid #31799b; border-radius:14px; padding:14px; background:#061727; color:white; font-size:16px; outline:none; }
+    button { border:1px solid #58cfff; border-radius:14px; background:linear-gradient(135deg,#83e7ff,#269bcf); color:#03111e; font-weight:700; padding:0 17px; font-size:14px; }
+    button:active { transform:scale(.98) }
+    .secondary { width:100%; display:flex; gap:10px; }
+    .secondary button { flex:1; min-height:44px; background:#0a2940; color:#bfefff; border-color:#286b8d; }
+    .hint { color:#86a8bd; font-size:12px; line-height:1.5; text-align:center; }
+    footer { color:#65869c; font-size:10px; letter-spacing:.12em; text-align:center; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><span>PERSONAL ASSISTANT</span><span class="pill" id="offline">OFFLINE-BEREIT</span></div>
+  <h1>J.A.R.V.I.S.</h1>
+  <div class="sub">LOCAL SYSTEM INTERFACE</div>
+  <div class="reactor" aria-label="JARVIS Reaktorkern"><div class="ring"><div class="core"></div></div></div>
+  <div class="status" id="status">SYSTEM BEREIT</div>
+  <section class="panel" aria-live="polite">
+    <div class="label">JARVIS MELDET</div>
+    <div id="response">Guten Tag. JARVIS ist einsatzbereit. Wie kann ich Ihnen helfen?</div>
+  </section>
+  <form class="controls" id="commandForm">
+    <input id="command" autocomplete="off" placeholder="Befehl eingeben …" aria-label="Befehl eingeben">
+    <button type="submit">SENDEN</button>
+  </form>
+  <div class="secondary">
+    <button type="button" id="speak">ANTWORT VORLESEN</button>
+    <button type="button" id="stop">STIMME STOPPEN</button>
+  </div>
+  <div class="hint">Beispiele: „Wie spät ist es?“, „Welches Datum ist heute?“, „Merke dir: Milch kaufen“, „Was hast du gespeichert?“</div>
+  <footer>ALLE EINGABEN BLEIBEN AUF DIESEM GERÄT</footer>
+</main>
+<script>
+  const responseEl = document.getElementById('response');
+  const statusEl = document.getElementById('status');
+  const input = document.getElementById('command');
+  let lastResponse = responseEl.textContent;
+
+  function say(text) {
+    lastResponse = text;
+    responseEl.textContent = text;
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'de-DE';
+      utterance.rate = 0.94;
+      utterance.pitch = 0.82;
+      const voices = speechSynthesis.getVoices();
+      const german = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('de'));
+      if (german) utterance.voice = german;
+      speechSynthesis.speak(utterance);
+    }
+  }
+
+  function handleCommand(raw) {
+    const cmd = raw.trim();
+    const lower = cmd.toLocaleLowerCase('de-DE');
+    if (!cmd) return;
+    statusEl.textContent = 'BEFEHL VERARBEITET';
+    if (lower.startsWith('merke dir:') || lower.startsWith('speichere:')) {
+      const note = cmd.substring(cmd.indexOf(':')+1).trim();
+      if (!note) say('Bitte nennen Sie zuerst, was ich speichern soll.');
+      else {
+        const notes = JSON.parse(localStorage.getItem('jarvis-notes') || '[]');
+        notes.push({text:note, created:new Date().toISOString()});
+        localStorage.setItem('jarvis-notes', JSON.stringify(notes));
+        say('Verstanden. Ich habe die Information lokal auf diesem iPhone gespeichert.');
+      }
+    } else if (/(hallo|guten tag|guten morgen|guten abend)/.test(lower)) {
+      say('Guten Tag. JARVIS ist einsatzbereit. Was kann ich für Sie tun?');
+    } else if (/(wie spät|uhrzeit|wie viel uhr)/.test(lower)) {
+      say('Es ist ' + new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit'}).format(new Date()) + ' Uhr.');
+    } else if (/(welches datum|datum|welcher tag|heute)/.test(lower)) {
+      say('Heute ist ' + new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date()) + '.');
+    } else if (/(was hast du gespeichert|meine notizen|gespeicherte informationen)/.test(lower)) {
+      const notes = JSON.parse(localStorage.getItem('jarvis-notes') || '[]');
+      say(notes.length ? 'Folgendes ist gespeichert: ' + notes.map((n,i)=>(i+1)+'. '+n.text).join('. ') : 'Es sind noch keine Informationen gespeichert.');
+    } else if (/(lösche|loesche).*(notizen|speicher|gedächtnis)/.test(lower)) {
+      localStorage.removeItem('jarvis-notes');
+      say('Alle lokal gespeicherten Notizen wurden gelöscht.');
+    } else if (/(akku|batterie)/.test(lower)) {
+      say('iOS gibt einer normalen Web-App den Akkustand nicht zuverlässig frei. Diese Information kann ich hier leider nicht auslesen.');
+    } else if (/(wlan|wi-fi|bluetooth|nachrichten|benachrichtigungen)/.test(lower)) {
+      say('Aus Sicherheitsgründen erlaubt iOS einer Web-App nicht, diese Systemeinstellungen oder privaten Inhalte direkt auszulesen oder zu ändern.');
+    } else {
+      say('Diesen Befehl kenne ich in meiner Offline-Version noch nicht. Ich kann Uhrzeit und Datum nennen und lokale Notizen speichern oder vorlesen.');
+    }
+    input.value = '';
+    setTimeout(()=>statusEl.textContent='SYSTEM BEREIT',1800);
+  }
+
+  document.getElementById('commandForm').addEventListener('submit', e => {
+    e.preventDefault();
+    handleCommand(input.value);
+  });
+  document.getElementById('speak').addEventListener('click', () => {
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(lastResponse);
+      u.lang = 'de-DE'; u.rate = .94; u.pitch = .82;
+      const v = speechSynthesis.getVoices().find(x=>x.lang && x.lang.toLowerCase().startsWith('de'));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } else say('Die Sprachausgabe wird von diesem Browser nicht unterstützt.');
+  });
+  document.getElementById('stop').addEventListener('click', () => {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    statusEl.textContent='STIMME GESTOPPT';
+  });
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+</script>
+</body>
+</html>
