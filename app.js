@@ -1,5 +1,149 @@
 'use strict';
 /* JARVIS 2 – läuft komplett im Browser. Nur Wetter und Währungen fragen einen Internetdienst. */
+/* ===== ALLE BEFEHLE =====
+   In der App: Taste „Alle Befehle“ oder „Hilfe“ eingeben.
+   Namen, Orte, Zahlen und Texte in den Beispielen sind frei wählbar.
+
+   NOTIZEN
+   - Merke dir: Milch kaufen
+   - Suche in Notizen nach Milch
+   - Lösche Notiz 1
+   - Lösche alle Notizen
+   - Meine Notizen
+
+   LISTEN
+   - Kaufe Milch, Brot und Eier
+   - Setze Butter auf die Einkaufsliste
+   - Aufgabe: Müll rausbringen
+   - Lösche Einkaufsliste
+   - Lösche Aufgaben
+   - Einkaufsliste
+   - Meine Aufgaben
+
+   TERMINE
+   - Termin morgen um 15 Uhr: Zahnarzt
+   - Termin am 24.12.: Geschenke
+   - Lösche alle Termine
+   - Meine Termine
+   - Tagesbericht
+
+   TIMER
+   - Timer stoppen
+   - Pomodoro
+   - Timer 5 Minuten
+   - Pizza-Timer 12 Minuten
+   - Stoppuhr starten
+   - Stoppuhr stoppen
+
+   WETTER (INTERNET)
+   - Meine Stadt ist Berlin
+   - Wetter
+   - Wetter in Hamburg
+   - Wetter morgen
+
+   ZEIT
+   - Uhrzeit in Tokio
+   - Wie spät ist es?
+   - Wie viele Tage bis Weihnachten?
+   - Tage bis 24.12.
+   - Welcher Wochentag ist der 24.12.2026?
+   - Alter 01.05.2000
+   - Kalenderwoche
+   - Nächster Feiertag
+   - Mondphase
+   - Welches Datum ist heute?
+
+   RECHNEN
+   - 10 km in Meilen
+   - 20 Grad in Fahrenheit
+   - 50 Euro in Dollar
+   - Was ist 12 mal 8?
+   - 15 % von 80
+   - Wurzel aus 144
+   - Römisch 2026
+   - Binär 42
+
+   IPHONE
+   - Akku
+   - Taschenlampe
+   - WLAN
+   - Bluetooth
+   - Flugmodus
+   - Stromsparmodus
+   - Dunkelmodus
+   - Helligkeit
+   - Lautstärke
+   - Musik
+   - Wecker
+   - Kurzbefehl Mein Name
+   - Bildschirm anlassen
+   - Bildschirm normal
+   - Bin ich online?
+   - Geräteinfo
+   - Kopiere die Antwort
+
+   KONTAKT
+   - Rufe 0123456 an
+   - SMS an 0123456: Bin gleich da
+   - WhatsApp: Bin gleich da
+   - Mail: Hallo zusammen
+
+   SUCHEN UND ÖFFNEN
+   - Suche auf YouTube nach Iron Man
+   - Wikipedia Berlin
+   - Suche nach Pizzarezept
+   - Route nach Hamburg
+   - Übersetze Guten Morgen ins Englische
+   - Öffne YouTube
+   - Öffne Karten
+   - Öffne Fotos
+
+   ZUFALL
+   - Würfle
+   - Würfle 3
+   - Münzwurf
+   - Zufallszahl 1 bis 100
+   - Passwort 16
+   - Entscheide: Pizza oder Nudeln
+   - Orakel: Wird heute ein guter Tag?
+
+   SPASS
+   - Witz
+   - Fakt
+   - Motivation
+   - Rätsel
+   - Quiz
+   - Kopfrechnen
+   - Zahlenraten
+   - Schere
+
+   TEXT
+   - Zähle: Das ist ein Satz
+   - Rückwärts: Lagerregal
+   - Morse: SOS
+   - Lies vor: Hallo Welt
+
+   EINSTELLUNGEN
+   - Nenne mich Boss
+   - Stimme aus
+   - Stimme an
+   - Sprich schneller
+   - Sprich langsamer
+   - Sprich normal
+   - Farbe rot
+   - Farbe gold
+   - Farbe blau
+   - Datensicherung
+   - Alles löschen
+
+   GESPRÄCH
+   - Hallo
+   - Status
+   - Wer bist du?
+   - Wie geht es dir?
+   - Danke
+   - Hilfe
+   ===== ENDE BEFEHLE ===== */
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem('jarvis-' + k)); return v ?? d; } catch { return d; } },
